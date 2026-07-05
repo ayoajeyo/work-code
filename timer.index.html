@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>스트레칭 타이머 · 치료부</title>
+<style>
+  :root{
+    --navy-deep:#0F2A47;
+    --navy:#12385F;
+    --blue-main:#1E5A8E;
+    --blue-mid:#3E7CB1;
+    --blue-pale:#E8F1FA;
+    --blue-line:#CFE0F0;
+    --rest-green:#2E8B7A;
+    --rest-pale:#E6F5F2;
+    --paper:#F6F9FC;
+    --ink:#122236;
+    --ink-soft:#5B7288;
+    --white:#FFFFFF;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    min-height:100vh;
+    background:var(--paper);
+    font-family:'Segoe UI','Malgun Gothic','Apple SD Gothic Neo',sans-serif;
+    color:var(--ink);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:32px 16px;
+    transition:background 0.6s ease;
+  }
+  body.rest-mode{
+    background:#F3F9F7;
+  }
+
+  .app{
+    width:100%;
+    max-width:460px;
+  }
+
+  .masthead{
+    text-align:center;
+    margin-bottom:22px;
+  }
+  .masthead .eyebrow{
+    font-size:12px;
+    letter-spacing:0.16em;
+    color:var(--blue-mid);
+    font-weight:700;
+    text-transform:uppercase;
+  }
+  .masthead h1{
+    margin:6px 0 4px;
+    font-size:22px;
+    font-weight:800;
+    color:var(--navy-deep);
+    letter-spacing:-0.01em;
+  }
+  .masthead .sub{
+    font-size:13px;
+    color:var(--ink-soft);
+  }
+
+  .card{
+    background:var(--white);
+    border-radius:20px;
+    box-shadow:0 8px 28px rgba(18,56,95,0.10);
+    border:1px solid var(--blue-line);
+    padding:28px 24px 24px;
+    position:relative;
+    overflow:hidden;
+  }
+  .card::before{
+    content:"";
+    position:absolute;
+    top:0;left:0;right:0;
+    height:6px;
+    background:linear-gradient(90deg,var(--navy) 0%,var(--blue-main) 55%,var(--blue-mid) 100%);
+    transition:background 0.5s ease;
+  }
+  .card.rest::before{
+    background:linear-gradient(90deg,#1E6F62 0%,var(--rest-green) 55%,#4CA593 100%);
+  }
+
+  .mode-toggle{
+    display:flex;
+    background:var(--blue-pale);
+    border-radius:999px;
+    padding:4px;
+    margin-bottom:24px;
+  }
+  .mode-toggle button{
+    flex:1;
+    border:none;
+    background:transparent;
+    padding:9px 0;
+    border-radius:999px;
+    font-size:13px;
+    font-weight:700;
+    color:var(--ink-soft);
+    cursor:pointer;
+    transition:all 0.25s ease;
+  }
+  .mode-toggle button.active{
+    background:var(--white);
+    color:var(--navy);
+    box-shadow:0 2px 6px rgba(18,56,95,0.15);
+  }
+  .mode-toggle button.active.rest-active{
+    color:var(--rest-green);
+  }
+
+  .timer-wrap{
+    display:flex;
+    justify-content:center;
+    margin-bottom:22px;
+  }
+  .ring{
+    position:relative;
+    width:250px;
+    height:250px;
+  }
+  .ring svg{
+    transform:rotate(-90deg);
+    width:100%;
+    height:100%;
+  }
+  .ring circle{
+    fill:none;
+    stroke-width:12;
+  }
+  .ring .track{
+    stroke:var(--blue-pale);
+  }
+  .ring .progress{
+    stroke:var(--blue-main);
+    stroke-linecap:round;
+    transition:stroke-dashoffset 1s linear, stroke 0.4s ease;
+  }
+  .ring.rest .progress{
+    stroke:var(--rest-green);
+  }
+  .ring-center{
+    position:absolute;
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+  }
+  .time{
+    font-size:52px;
+    font-weight:800;
+    color:var(--navy-deep);
+    font-variant-numeric:tabular-nums;
+    letter-spacing:-0.02em;
+  }
+  .status-label{
+    margin-top:6px;
+    font-size:13px;
+    font-weight:700;
+    letter-spacing:0.06em;
+    color:var(--blue-mid);
+    text-transform:uppercase;
+  }
+  .status-label.rest{
+    color:var(--rest-green);
+  }
+
+  .controls{
+    display:flex;
+    gap:10px;
+    margin-bottom:20px;
+  }
+  .controls button{
+    flex:1;
+    border:none;
+    border-radius:12px;
+    padding:13px 0;
+    font-size:14px;
+    font-weight:700;
+    cursor:pointer;
+    transition:transform 0.15s ease, box-shadow 0.15s ease, background 0.2s ease;
+  }
+  .controls button:active{
+    transform:scale(0.97);
+  }
+  #startPause{
+    background:var(--navy);
+    color:var(--white);
+    box-shadow:0 4px 14px rgba(18,56,95,0.28);
+  }
+  #startPause.rest{
+    background:var(--rest-green);
+    box-shadow:0 4px 14px rgba(46,139,122,0.28);
+  }
+  #reset{
+    background:var(--blue-pale);
+    color:var(--navy);
+  }
+  #reset:hover{ background:var(--blue-line); }
+
+  .stats{
+    display:flex;
+    border-top:1px solid var(--blue-line);
+    padding-top:16px;
+  }
+  .stat{
+    flex:1;
+    text-align:center;
+  }
+  .stat + .stat{
+    border-left:1px solid var(--blue-line);
+  }
+  .stat .num{
+    font-size:20px;
+    font-weight:800;
+    color:var(--navy);
+  }
+  .stat .lbl{
+    font-size:11.5px;
+    color:var(--ink-soft);
+    margin-top:2px;
+  }
+
+  .footnote{
+    text-align:center;
+    margin-top:16px;
+    font-size:11.5px;
+    color:#8CA0B3;
+  }
+
+  @media (max-width:400px){
+    .ring{width:210px;height:210px;}
+    .time{font-size:44px;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="masthead">
+    <div class="eyebrow">더존한방병원 치료부</div>
+    <h1>스트레칭 타이머</h1>
+    <div class="sub">집중 9분 · 휴식 1분</div>
+  </div>
+
+  <div class="card" id="card">
+    <div class="mode-toggle">
+      <button id="btnFocus" class="active">집중 9분</button>
+      <button id="btnRest">휴식 1분</button>
+    </div>
+
+    <div class="timer-wrap">
+      <div class="ring" id="ring">
+        <svg viewBox="0 0 250 250">
+          <circle class="track" cx="125" cy="125" r="110"></circle>
+          <circle class="progress" id="progressCircle" cx="125" cy="125" r="110"></circle>
+        </svg>
+        <div class="ring-center">
+          <div class="time" id="timeDisplay">09:00</div>
+          <div class="status-label" id="statusLabel">집중 시간</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button id="startPause">시작</button>
+      <button id="reset">초기화</button>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="num" id="sessionCount">0</div>
+        <div class="lbl">완료한 집중 세션</div>
+      </div>
+      <div class="stat">
+        <div class="num" id="focusMinutes">0분</div>
+        <div class="lbl">오늘 총 집중 시간</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footnote">알림음이 울리면 자동으로 다음 모드로 전환됩니다</div>
+</div>
+
+<script>
+  const FOCUS_SEC = 9 * 60;
+  const REST_SEC = 1 * 60;
+  const R = 110;
+  const CIRCUMFERENCE = 2 * Math.PI * R;
+
+  let mode = 'focus'; // 'focus' | 'rest'
+  let remaining = FOCUS_SEC;
+  let total = FOCUS_SEC;
+  let timerId = null;
+  let isRunning = false;
+  let sessionCount = 0;
+  let focusMinutes = 0;
+
+  const progressCircle = document.getElementById('progressCircle');
+  const timeDisplay = document.getElementById('timeDisplay');
+  const statusLabel = document.getElementById('statusLabel');
+  const startPauseBtn = document.getElementById('startPause');
+  const resetBtn = document.getElementById('reset');
+  const btnFocus = document.getElementById('btnFocus');
+  const btnRest = document.getElementById('btnRest');
+  const sessionCountEl = document.getElementById('sessionCount');
+  const focusMinutesEl = document.getElementById('focusMinutes');
+  const ring = document.getElementById('ring');
+  const card = document.getElementById('card');
+  const body = document.body;
+
+  progressCircle.style.strokeDasharray = CIRCUMFERENCE;
+
+  function formatTime(sec){
+    const m = Math.floor(sec / 60).toString().padStart(2,'0');
+    const s = Math.floor(sec % 60).toString().padStart(2,'0');
+    return m + ':' + s;
+  }
+
+  function updateDisplay(){
+    timeDisplay.textContent = formatTime(remaining);
+    const ratio = remaining / total;
+    const offset = CIRCUMFERENCE * (1 - ratio);
+    progressCircle.style.strokeDashoffset = offset;
+  }
+
+  function applyModeStyles(){
+    const isRest = mode === 'rest';
+    body.classList.toggle('rest-mode', isRest);
+    card.classList.toggle('rest', isRest);
+    ring.classList.toggle('rest', isRest);
+    statusLabel.classList.toggle('rest', isRest);
+    startPauseBtn.classList.toggle('rest', isRest);
+    statusLabel.textContent = isRest ? '휴식 시간' : '집중 시간';
+    btnFocus.classList.toggle('active', !isRest);
+    btnRest.classList.toggle('active', isRest);
+    btnRest.classList.toggle('rest-active', isRest);
+  }
+
+  function setMode(newMode, autoStart){
+    mode = newMode;
+    total = mode === 'focus' ? FOCUS_SEC : REST_SEC;
+    remaining = total;
+    applyModeStyles();
+    updateDisplay();
+    if(autoStart){
+      startTimer();
+    } else {
+      pauseTimer();
+    }
+  }
+
+  function tick(){
+    remaining -= 1;
+    if(remaining <= 0){
+      remaining = 0;
+      updateDisplay();
+      onSessionComplete();
+      return;
+    }
+    updateDisplay();
+  }
+
+  function onSessionComplete(){
+    playChime();
+    if(mode === 'focus'){
+      sessionCount += 1;
+      focusMinutes += 9;
+      sessionCountEl.textContent = sessionCount;
+      focusMinutesEl.textContent = focusMinutes + '분';
+      setMode('rest', true);
+    } else {
+      setMode('focus', true);
+    }
+  }
+
+  function startTimer(){
+    if(isRunning) return;
+    isRunning = true;
+    startPauseBtn.textContent = '일시정지';
+    timerId = setInterval(tick, 1000);
+  }
+
+  function pauseTimer(){
+    isRunning = false;
+    startPauseBtn.textContent = '시작';
+    if(timerId){
+      clearInterval(timerId);
+      timerId = null;
+    }
+  }
+
+  function toggleStartPause(){
+    if(isRunning){
+      pauseTimer();
+    } else {
+      startTimer();
+    }
+  }
+
+  function resetTimer(){
+    pauseTimer();
+    remaining = total;
+    updateDisplay();
+  }
+
+  function playChime(){
+    try{
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const now = ctx.currentTime;
+      [880, 1108].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.0001, now + i*0.18);
+        gain.gain.exponentialRampToValueAtTime(0.25, now + i*0.18 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + i*0.18 + 0.5);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + i*0.18);
+        osc.stop(now + i*0.18 + 0.55);
+      });
+    }catch(e){ /* audio not available */ }
+  }
+
+  startPauseBtn.addEventListener('click', toggleStartPause);
+  resetBtn.addEventListener('click', resetTimer);
+  btnFocus.addEventListener('click', () => setMode('focus', false));
+  btnRest.addEventListener('click', () => setMode('rest', false));
+
+  applyModeStyles();
+  updateDisplay();
+</script>
+
+</body>
+</html>
